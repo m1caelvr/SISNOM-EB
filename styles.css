@@ -63,13 +63,18 @@ h3 {
   width: min(1500px, calc(100% - 64px));
   margin-inline: auto;
 }
+.header-container {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
 .masthead {
   color: white;
   background: var(--green-dark);
   border-bottom: 3px solid #9ab785;
-  position: sticky;
-  top: 0;
-  z-index: 2;
+  /* position: sticky; */
+  /* top: 0; */
+  /* z-index: 2; */
 }
 .header-inner {
   min-height: 101px;
@@ -80,7 +85,7 @@ h3 {
 }
 .developer {
   font-size: 0.75rem;
-  color: #ffffff11;
+  color: rgba(255, 255, 255, 0.05);
   font-weight: 700;
 }
 .brand,
@@ -177,10 +182,10 @@ h3 {
   min-height: 50px;
   align-items: stretch;
   border-bottom: 1px solid var(--line);
-  position: sticky;
-  top: 102px;
   background-color: rgb(240, 244, 241);
-  z-index: 1;
+  /* position: sticky; */
+  /* top: 102px; */
+  /* z-index: 1; */
 }
 .steps button {
   padding: 12px 15px;

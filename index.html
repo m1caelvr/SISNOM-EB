@@ -20,40 +20,43 @@
   </head>
   <body>
     <div id="interface">
-      <header class="masthead">
-        <div class="width header-inner">
-          <div class="brand">
-            <div class="brand-mark" aria-hidden="true">
-              <span></span><span></span><span></span>
+      <div class="header-container">
+        <header class="masthead">
+          <div class="width header-inner">
+            <div class="brand">
+              <div class="brand-mark" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <div>
+                <p class="brand-eyebrow">CPOR/R</p>
+                <h1>SISNOM-EB</h1>
+              </div>
             </div>
-            <div>
-              <p class="brand-eyebrow">CPOR/R</p>
-              <h1>SISNOM-EB</h1>
+            <div class="developer">Desenvolvido pelo Sd Ep Micael 01/2025 CPOR/R</div>
+            <div class="header-actions">
+              <label class="switch">
+                <input id="autosave" type="checkbox" checked /><span>
+                  Salvar sessão neste navegador</span>
+                </label>
+              <button id="dictionary-button" type="button" class="outline light">
+                Dicionários
+              </button>
             </div>
           </div>
-          <div class="developer">Desenvolvido pelo Sd Ep Micael 01/2025 CPOR/R</div>
-          <div class="header-actions">
-            <label class="switch">
-              <input id="autosave" type="checkbox" checked /><span>
-                Salvar sessão neste navegador</span>
-              </label>
-            <button id="dictionary-button" type="button" class="outline light">
-              Dicionários
-            </button>
-          </div>
-        </div>
-      </header>
-      <nav class="steps width" aria-label="Etapas de trabalho">
-        <button type="button" data-step="import" aria-current="step">
-          <b>1</b><span>Importação</span>
-        </button>
-        <button type="button" data-step="edit">
-          <b>2</b><span>Conferência e edição</span>
-        </button>
-        <button type="button" data-step="export">
-          <b>3</b><span>Prévia e exportação</span>
-        </button>
-      </nav>
+        </header>
+        <nav class="steps width" aria-label="Etapas de trabalho">
+          <button type="button" data-step="import" aria-current="step">
+            <b>1</b><span>Importação</span>
+          </button>
+          <button type="button" data-step="edit">
+            <b>2</b><span>Conferência e edição</span>
+          </button>
+          <button type="button" data-step="export">
+            <b>3</b><span>Prévia e exportação</span>
+          </button>
+        </nav>
+      </div>
+
       <main class="width">
         <noscript
           ><p class="notice">
