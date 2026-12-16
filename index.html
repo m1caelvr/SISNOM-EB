@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Importe, revise e exporte nominatas de autoridades em A4 horizontal."
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>SISNOM-EB</title>
+    <link rel="icon" href="./assets/images/brasao-direito.png" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script defer src="./assets/vendor/pdf-lib.min.js"></script>
+    <script defer src="./assets/vendor/fontkit.min.js"></script>
+    <script type="module" src="./js/app.js"></script>
+  </head>
+  <body>
+    <div id="interface">
+      <header class="masthead">
+        <div class="width header-inner">
+          <div class="brand">
+            <div class="brand-mark" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <div>
+              <p class="brand-eyebrow">CPOR/R</p>
+              <h1>SISNOM-EB</h1>
+            </div>
+          </div>
+          <div class="developer">Desenvolvido pelo Sd Ep Micael (25/aço)</div>
+          <div class="header-actions">
+            <label class="switch"
+              ><input id="autosave" type="checkbox" checked /><span
+                >Salvar sessão neste navegador</span
+              ></label
+            >
+            <button id="dictionary-button" type="button" class="outline light">
+              Dicionários
+            </button>
+          </div>
+        </div>
+      </header>
+      <nav class="steps width" aria-label="Etapas de trabalho">
+        <button type="button" data-step="import" aria-current="step">
+          <b>1</b><span>Importação</span>
+        </button>
+        <button type="button" data-step="edit">
+          <b>2</b><span>Conferência e edição</span>
+        </button>
+        <button type="button" data-step="export">
+          <b>3</b><span>Prévia e exportação</span>
+        </button>
+      </nav>
+      <main class="width">
+        <noscript
+          ><p class="notice">
+            Ative o JavaScript para usar o sistema.
+          </p></noscript
+        >
+        <div id="status" class="sr-only" role="status"></div>
+        <p id="alert" class="notice" role="alert" hidden></p>
+        <div id="import-notes" class="notice import-notes" hidden></div>
+
+        <section id="import-panel" aria-labelledby="import-heading">
+          <div class="page-heading">
+            <div>
+              <h2 id="import-heading">Prepare a nominata</h2>
+              <p>Importe a pré-nominata, a nominata ou os dois PDFs juntos.</p>
+            </div>
+            <button type="button" id="continue-edit" class="outline" hidden>
+              Voltar à conferência
+            </button>
+          </div>
+          <div class="import-layout">
+            <div class="card import-card">
+              <div class="card-heading">
+                <h3>Importar documentos</h3>
+                <span class="tag">PDF</span>
+              </div>
+              <div id="drop" class="drop">
+                <div class="file-symbol" aria-hidden="true">PDF</div>
+                <strong>Arraste os PDFs para cá</strong>
+                <p>
+                  As fichas são reunidas pela ordem indicada nos documentos.
+                </p>
+                <label for="file" class="primary file-label"
+                  >Selecionar PDFs</label
+                >
+                <input
+                  type="file"
+                  id="file"
+                  accept=".pdf,application/pdf"
+                  multiple
+                  class="sr-only"
+                />
+              </div>
+              <div id="import-progress" class="progress-box" hidden>
+                <progress id="progress" max="1" value="0"></progress>
+                <p id="progress-copy"></p>
+              </div>
+              <form id="password-form" class="inline-form" hidden>
+                <label
+                  >Senha do PDF
+                  <input id="pdf-password" type="password" autocomplete="off"
+                /></label>
+                <button class="primary" type="submit">Desbloquear</button>
+                <button id="skip-pdf" class="outline" type="button">
+                  Pular PDF
+                </button>
+              </form>
+              <label id="import-options" class="check" hidden
+                ><input id="replace-import" type="checkbox" /> Substituir a
+                lista atual ao importar</label
+              >
+              <div class="import-footer">
+                <button type="button" id="manual" class="link">
+                  + Cadastrar autoridade manualmente
+                </button>
+                <p>Os PDFs são processados no navegador.</p>
+              </div>
+            </div>
+            <div class="card model-card">
+              <div class="card-heading">
+                <h3>Modelo de saída</h3>
+                <span class="tag">A4 horizontal</span>
+              </div>
+              <div class="model-stage" id="model-sheet"></div>
+              <p>Uma autoridade por página, com numeração sequencial.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="work-panel" aria-labelledby="work-heading" hidden>
+          <div class="page-heading work-heading">
+            <div>
+              <h2 id="work-heading">Conferência de autoridades</h2>
+              <p id="work-summary"></p>
+            </div>
+            <div class="row actions">
+              <button
+                type="button"
+                id="undo"
+                class="outline"
+                aria-label="Desfazer"
+                title="Desfazer (Ctrl+Z)"
+              >
+                ↶ Desfazer
+              </button>
+              <button
+                type="button"
+                id="redo"
+                class="outline"
+                aria-label="Refazer"
+                title="Refazer (Ctrl+Shift+Z)"
+              >
+                ↷ Refazer
+              </button>
+              <button type="button" id="add" class="primary">
+                + Autoridade
+              </button>
+            </div>
+          </div>
+          <div class="work-layout" id="work-layout">
+            <div id="editor-side">
+              <section
+                class="card roster-card"
+                aria-label="Lista de autoridades"
+              >
+                <div class="search-row">
+                  <label class="sr-only" for="search">Buscar autoridades</label>
+                  <input
+                    id="search"
+                    type="search"
+                    placeholder="Buscar nome, função ou ORD"
+                  />
+                  <label class="sr-only" for="filter"
+                    >Filtrar autoridades</label
+                  >
+                  <select id="filter">
+                    <option value="all">Todas</option>
+                    <option value="pending">Com pendências</option>
+                    <option value="ready">Conferidas</option>
+                  </select>
+                </div>
+                <ul
+                  id="roster"
+                  class="roster"
+                  aria-label="Autoridades na ordem de exportação"
+                ></ul>
+                <p id="order-notes" class="inset" role="status" hidden></p>
+                <div class="roster-footer">
+                  <span id="filter-count"></span
+                  ><button
+                    type="button"
+                    id="confirm-visible"
+                    class="link"
+                    hidden
+                  >
+                    Revisar em lote
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  id="sort-order"
+                  class="small outline"
+                  hidden
+                >
+                  Ordenar por ORD
+                </button>
+                <div id="bulk-panel" class="inset" hidden></div>
+              </section>
+              <section
+                class="card editor-card"
+                id="editor-card"
+                aria-labelledby="editing-title"
+              >
+                <div class="card-heading">
+                  <h3 id="editing-title">Editar autoridade</h3>
+                  <div id="current-status"></div>
+                </div>
+                <p id="no-selection">
+                  Adicione uma autoridade ou importe os PDFs.
+                </p>
+                <form id="editor-form" autocomplete="off" hidden>
+                  <div class="field-row order-row">
+                    <label
+                      >Posição no PDF<input
+                        name="position"
+                        type="number"
+                        min="1"
+                        step="1"
+                    /></label>
+                    <label
+                      >ORD da origem<input
+                        name="ord"
+                        type="text"
+                        inputmode="numeric"
+                    /></label>
+                    <label
+                      >Tratamento<select name="treatment">
+                        <option>SENHOR</option>
+                        <option>SENHORA</option>
+                      </select></label
+                    >
+                  </div>
+                  <div class="field-row post-row">
+                    <label
+                      >Posto / função de origem<input
+                        name="post"
+                        type="text"
+                        list="rank-options"
+                    /></label>
+                    <label
+                      >Abreviação do posto<input
+                        name="abbreviation"
+                        type="text"
+                        placeholder="Para militares"
+                        list="abbreviation-options"
+                    /></label>
+                    <datalist id="rank-options"></datalist>
+                    <datalist id="abbreviation-options"></datalist>
+                  </div>
+                  <label
+                    >Nome completo<input
+                      name="name"
+                      type="text"
+                      spellcheck="false"
+                      placeholder="Nome da autoridade"
+                  /></label>
+                  <fieldset class="name-weight">
+                    <legend>Negritos do nome</legend>
+                    <p id="weight-hint">
+                      Clique nas palavras para escolher os destaques. Nomes de
+                      civis começam sem negrito.
+                    </p>
+                    <div id="word-buttons" class="word-buttons"></div>
+                    <div
+                      class="row weight-actions"
+                      aria-label="Ações de negrito"
+                    >
+                      <button
+                        type="button"
+                        class="small outline"
+                        data-weight="first"
+                      >
+                        Dois primeiros
+                      </button>
+                      <button
+                        type="button"
+                        class="small outline"
+                        data-weight="none"
+                      >
+                        Limpar
+                      </button>
+                      <button
+                        type="button"
+                        class="small outline"
+                        data-weight="all"
+                      >
+                        Tudo
+                      </button>
+                      <button
+                        type="button"
+                        class="small outline"
+                        data-weight="original"
+                      >
+                        Da origem
+                      </button>
+                    </div>
+                  </fieldset>
+                  <label
+                    >Função por extenso<textarea
+                      name="role"
+                      rows="3"
+                      spellcheck="true"
+                    ></textarea>
+                  </label>
+                  <div id="alternative-inline" class="inset" hidden></div>
+                  <details id="original-details">
+                    <summary>Colunas e dados originais</summary>
+                    <div class="field-row source-columns">
+                      <label
+                        >Instituição (editável)<textarea
+                          name="institution"
+                          rows="2"
+                        ></textarea>
+                      </label>
+                      <label
+                        >Cargo de origem (editável)<textarea
+                          name="cargo"
+                          rows="2"
+                        ></textarea>
+                      </label>
+                    </div>
+                    <button
+                      type="button"
+                      id="apply-source-fields"
+                      class="small outline"
+                    >
+                      Recalcular pelos campos de origem
+                    </button>
+                    <dl id="original-values"></dl>
+                    <div class="row" id="source-links"></div>
+                  </details>
+                  <div id="record-issues" class="inset" hidden></div>
+                  <div class="editor-actions">
+                    <button type="button" id="duplicate" class="outline small">
+                      Duplicar
+                    </button>
+                    <button type="button" id="restore" class="outline small">
+                      Restaurar origem
+                    </button>
+                    <button type="button" id="delete" class="danger-link">
+                      Excluir
+                    </button>
+                  </div>
+                </form>
+              </section>
+            </div>
+
+            <aside
+              class="card preview-card"
+              id="preview-card"
+              aria-labelledby="preview-heading"
+            >
+              <div class="card-heading">
+                <h3 id="preview-heading">Pré-visualização</h3>
+                <span class="tag" id="view-format">A4 horizontal</span>
+              </div>
+              <div class="preview-toolbar">
+                <div class="row">
+                  <button
+                    type="button"
+                    class="outline small"
+                    id="prev"
+                    aria-label="Página anterior"
+                  >
+                    ‹
+                  </button>
+                  <label for="jump" class="sr-only">Número da página</label>
+                  <input
+                    id="jump"
+                    type="number"
+                    min="1"
+                    step="1"
+                    aria-label="Número da página"
+                  /><span id="pages-total">/ 0</span>
+                  <button
+                    type="button"
+                    class="outline small"
+                    id="next"
+                    aria-label="Página seguinte"
+                  >
+                    ›
+                  </button>
+                </div>
+                <label class="row" for="zoom"
+                  ><span>Zoom</span
+                  ><select id="zoom">
+                    <option value="fit">Ajustar</option>
+                    <option value=".25">25%</option>
+                    <option value=".5">50%</option>
+                    <option value=".75">75%</option>
+                    <option value="1">100%</option>
+                    <option value="1.25">125%</option>
+                    <option value="1.5">150%</option>
+                    <option value="2">200%</option>
+                  </select></label
+                >
+              </div>
+              <div id="sheet-viewport" class="sheet-viewport">
+                <div id="sheet-holder" class="sheet-holder"></div>
+                <div id="preview-message" hidden></div>
+              </div>
+              <div id="source-pane" class="source-pane" hidden>
+                <div class="preview-toolbar">
+                  <div class="row">
+                    <button
+                      id="source-prev"
+                      type="button"
+                      class="outline small"
+                      aria-label="Página original anterior"
+                    >
+                      ‹</button
+                    ><span id="source-title"></span
+                    ><button
+                      id="source-next"
+                      type="button"
+                      class="outline small"
+                      aria-label="Próxima página original"
+                    >
+                      ›
+                    </button>
+                  </div>
+                  <button id="close-source" type="button" class="outline small">
+                    Voltar à nominata
+                  </button>
+                </div>
+                <div class="source-canvas" id="source-canvas"></div>
+              </div>
+              <div
+                id="thumbnails"
+                class="thumbnails"
+                aria-label="Miniaturas das páginas"
+              ></div>
+              <div class="preview-footer">
+                <button type="button" id="view-export" class="primary">
+                  Prévia e exportação
+                </button>
+              </div>
+            </aside>
+
+            <section
+              id="export-panel"
+              class="card export-card"
+              aria-labelledby="export-heading"
+              hidden
+            >
+              <div class="card-heading">
+                <h3 id="export-heading">Conferência final</h3>
+                <span id="export-count" class="tag"></span>
+              </div>
+              <div id="export-issues"></div>
+              <div class="row export-actions">
+                <button type="button" id="export-pdf" class="primary">
+                  Exportar PDF
+                </button>
+                <button type="button" id="print" class="outline">
+                  Imprimir nominata
+                </button>
+              </div>
+              <dialog
+                id="output-confirmation"
+                aria-labelledby="output-confirm-heading"
+                aria-describedby="output-confirm-description"
+              >
+                <form method="dialog">
+                  <h3 id="output-confirm-heading">Possíveis inconsistências</h3>
+                  <p id="output-confirm-description">
+                    O sistema sinalizou alguns pontos para conferência. Ao
+                    continuar, as fichas serão usadas como estão.
+                  </p>
+                  <div class="row export-actions">
+                    <button class="outline" value="cancel" autofocus>
+                      Voltar
+                    </button>
+                    <button
+                      class="primary"
+                      id="output-confirm-action"
+                      value="continue"
+                    >
+                      Ciente, exportar PDF
+                    </button>
+                  </div>
+                </form>
+              </dialog>
+              <p id="export-message" role="status"></p>
+            </section>
+          </div>
+        </section>
+
+        <section
+          id="dictionary-panel"
+          class="card dictionaries"
+          aria-labelledby="dictionary-heading"
+          hidden
+        >
+          <div class="card-heading">
+            <h2 id="dictionary-heading">Dicionários</h2>
+            <button id="close-dictionary" type="button" class="outline">
+              Fechar
+            </button>
+          </div>
+          <p>
+            Edite as sugestões usadas nas próximas importações ou recalcule os
+            campos de origem na ficha de uma autoridade.
+          </p>
+          <div class="dictionary-grid">
+            <section>
+              <div class="card-heading">
+                <h3>Postos militares</h3>
+                <button id="new-rank" class="outline small" type="button">
+                  + Posto
+                </button>
+              </div>
+              <div id="rank-list"></div>
+            </section>
+            <section>
+              <div class="card-heading">
+                <h3>Siglas e abreviações</h3>
+                <button id="new-term" class="outline small" type="button">
+                  + Sigla
+                </button>
+              </div>
+              <div id="term-list"></div>
+            </section>
+          </div>
+          <div class="row dictionary-actions">
+            <button id="save-dictionaries" class="primary" type="button">
+              Salvar dicionários
+            </button>
+            <button id="restore-dictionaries" class="outline" type="button">
+              Carregar padrão
+            </button>
+            <span id="dictionary-message" role="status"></span>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div id="print-pages" aria-hidden="true"></div>
+  </body>
+</html>
