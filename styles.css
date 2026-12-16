@@ -69,7 +69,7 @@ h3 {
   border-bottom: 3px solid #9ab785;
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: 2;
 }
 .header-inner {
   min-height: 101px;
@@ -174,9 +174,13 @@ h3 {
 .steps {
   display: flex;
   gap: 4px;
-  min-height: 71px;
+  min-height: 50px;
   align-items: stretch;
   border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 104px;
+  background-color: rgb(240, 244, 241);
+  z-index: 1;
 }
 .steps button {
   padding: 12px 15px;
@@ -187,7 +191,7 @@ h3 {
   border-bottom: 3px solid transparent;
   background: transparent;
   color: var(--muted);
-  font-size: 0.89rem;
+  font-size: 0.85rem;
   font-weight: 650;
   text-align: left;
 }
