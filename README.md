@@ -1,4 +1,4 @@
-# Mesa de Nominatas
+# SISNOM-EB
 
 Sistema estático para importar, conferir, diagramar e exportar nominatas de autoridades. A saída contém uma autoridade por página A4 horizontal e é numerada pela posição atual da ficha.
 
