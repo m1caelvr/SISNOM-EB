@@ -178,7 +178,7 @@ h3 {
   align-items: stretch;
   border-bottom: 1px solid var(--line);
   position: sticky;
-  top: 104px;
+  top: 102px;
   background-color: rgb(240, 244, 241);
   z-index: 1;
 }
